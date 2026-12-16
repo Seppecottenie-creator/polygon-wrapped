@@ -2836,7 +2836,8 @@ function setScene(name,x){
 const flash=v=>{E=Math.max(E,v);if(hasGL&&RM)draw()};
 
 /* ---------- QR ---------- */
-const joinURL=()=>new URL('play.html?g='+Q.code,location.href).href;
+// phones always go to the public site, also when this deck runs from a local folder or a private link
+const joinURL=()=>new URL('play.html?g='+Q.code,/github\.io$|^localhost$|^127\./.test(location.hostname)?location.href:'https://seppecottenie-creator.github.io/polygon-wrapped/').href;
 function qrSVG(text){
  if(typeof qrcode!=='function')return '';
  const q=qrcode(0,'M');q.addData(text);q.make();const n=q.getModuleCount();let d='';
