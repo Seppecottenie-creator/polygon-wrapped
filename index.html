@@ -2658,7 +2658,6 @@ DUO | Dit jaar renderden we… | 21.418 | testbeelden | 3.106 | afgewerkte beeld
 STAT | 289 GB | | De server heeft er nog altijd rugpijn van. | Ons zwaarste project woog… | Springvis Paddock
 STAT | 108 | Max-bestanden | Bindingsangst, maar dan in 3D. | Het project met de meeste Max-bestanden… | Seir Wetteren
 STAT | 76 | Algemeen Model_076.max | De andere 75 waren ook bijna goed. | Ons hoogste versienummer… | DCB, Braine-le-Comte
-MUZIEK | muziek/2-digital-love.mp3
 TITEL | P3412 A 2026.09.18 copy122sq copydfd.jpg | Zolang je het zelf maar snapt… | Bestandsnaam van het jaar | Vanhout, De Wampoort | scene=silk
 STAT | 130 | bestanden opgeslagen tussen 22u en 6u | Spant de kroon met 22. Slapen is een render-instelling. | De nachtploeg… | De Wampoort, Arendonk
 STAT | 04:09 | 's nachts | Toepasselijker kan niet. | Onze laatste save van het jaar, om… | Donkerstraat | scene=tunnel
@@ -2685,6 +2684,7 @@ VRAAG | Van welk project is dit? | quiz/zoom-2.jpg > quiz/zoom-2-volledig.jpg | 
 VRAAG | Van welk project is dit? | quiz/zoom-3.jpg > quiz/zoom-3-volledig.jpg | Event Company Antwerpen | De Wampoort, Arendonk | Magvam, Business Park VII | CIRCL Haacht | juist=1 | tijd=20
 VRAAG | Van welk project is dit? | quiz/zoom-4.jpg > quiz/zoom-4-volledig.jpg | Ardea Terra, Bekkevoort | Keizerpark Wingene | Villa Berkenhof | DCB, Braine-le-Comte | juist=4 | tijd=20
 VRAAG | Van welk project is dit? | quiz/zoom-5.jpg > quiz/zoom-5-volledig.jpg | Imaginn Micasa | Domax Loft Sint-Niklaas | Recolettenhof Poperinge | Condor, Koningslo | juist=2 | tijd=20
+MUZIEK | muziek/2-digital-love.mp3
 EINDSTAND | Het podium | En de winnaar van de Polygon-quiz is…
 // ===== MENSEN =====
 MUZIEK | muziek/3-azizam.mp3
@@ -3077,15 +3077,18 @@ function quizUI(){
 }
 // background music: each card carries the track of the last MUZIEK line above it; tracks crossfade
 const BG={a:null,src:''};
-function fadeEl(a,to,ms,done){clearInterval(a._f);const v0=a.volume,t0=performance.now();a._f=setInterval(()=>{const p=Math.min(1,(performance.now()-t0)/ms);a.volume=Math.max(0,Math.min(1,v0+(to-v0)*p));if(p>=1){clearInterval(a._f);if(done)done()}},40)}
+// equal-power fades (sine curve) so two songs never dip or bump in loudness while they overlap
+function fadeEl(a,to,ms,done){clearInterval(a._f);const v0=a.volume,t0=performance.now();a._f=setInterval(()=>{const p=Math.min(1,(performance.now()-t0)/ms),e=to>v0?Math.sin(p*Math.PI/2):1-Math.cos(p*Math.PI/2);a.volume=Math.max(0,Math.min(1,v0+(to-v0)*e));if(p>=1){clearInterval(a._f);if(done)done()}},30)}
 function music(c){
  const src=c.mus||'',vol=!src?0:c.t==='vraag'?(step===0?.9:.35):c.t==='join'||c.t==='round'||c.t==='podium'?.7:.6;
  if(src!==BG.src){
-  const old=BG.a;if(old)fadeEl(old,0,1600,()=>old.pause());
-  BG.src=src;BG.a=null;
-  if(src){const a=new Audio(src);a.loop=true;a.volume=0;BG.a=a;a.play().catch(()=>{})}
+  // old song fades out over 3 s; the new one comes in 1.2 s later and swells in over 3.5 s
+  const old=BG.a;if(old)fadeEl(old,0,3000,()=>old.pause());
+  clearTimeout(BG.t);BG.src=src;BG.a=null;
+  if(src){const a=new Audio(src);a.loop=true;a.volume=0;a.preload='auto';BG.a=a;BG.t=setTimeout(()=>{if(BG.a!==a)return;a.play().catch(()=>{});fadeEl(a,BG.v,3500)},old?1200:0)}
+  BG.v=vol;return;
  }
- if(BG.a){if(BG.a.paused)BG.a.play().catch(()=>{});fadeEl(BG.a,vol,900)}
+ BG.v=vol;if(BG.a){if(BG.a.paused&&BG.a.currentTime>0)BG.a.play().catch(()=>{});fadeEl(BG.a,vol,900)}
 }
 // browsers only allow sound after the first click or key press
 ['pointerdown','keydown'].forEach(ev=>document.addEventListener(ev,()=>{if(BG.a&&BG.a.paused)BG.a.play().catch(()=>{})},true));
