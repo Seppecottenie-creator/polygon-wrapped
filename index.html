@@ -136,6 +136,8 @@ body.vidslide header,body.vidslide footer{opacity:0}
 .igrid.tall{grid-template-columns:repeat(4,minmax(0,1fr));width:min(100%,calc((100vh - 320px)*2.8))}
 .iopt{padding:0;aspect-ratio:16/9;display:block}
 .igrid.tall .iopt{aspect-ratio:2/3}
+.igrid.sq{grid-template-columns:repeat(4,minmax(0,1fr));width:min(100%,calc((100vh - 320px)*4.1))}
+.igrid.sq .iopt{aspect-ratio:1}
 .iopt img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .iopt .L{position:absolute;left:10px;top:10px;z-index:1;box-shadow:0 2px 12px rgba(0,0,0,.5)}
 .iopt .cnt{position:absolute;right:10px;top:10px;z-index:1;padding:4px 12px;border-radius:999px;background:rgba(9,7,18,.9)}
@@ -2670,11 +2672,11 @@ DEEL | 02 | Even quizen | Haal jullie telefoons maar boven.
 JOIN | Doe mee | Scan de code met je gsm en kies een naam. Geen teams: ieder voor zich.
 ROUND | Ronde 1 | Echt of AI? | Eén beeld is echt. De andere drie zijn gemaakt met AI.
 // VRAAG | vraag | foto (of leeg) | antwoord A | B | C | D | juist=nummer | tijd=seconden
-// Antwoorden mogen ook foto's zijn (quiz/x.jpg). vorm=staand = vier staande foto's naast elkaar.
+// Antwoorden mogen ook foto's zijn (quiz/x.jpg). vorm=staand of vorm=vierkant = vier foto's naast elkaar.
 // Foto bij de vraag met "vraag.jpg > antwoord.jpg": het tweede beeld verschijnt bij het antwoord.
 VRAAG | Welk beeld is echt? | | quiz/fruit-a.jpg | quiz/fruit-b.jpg | quiz/fruit-c.jpg | quiz/fruit-d.jpg | juist=3 | tijd=20
 VRAAG | Welke auto is echt? | | quiz/auto-a.jpg | quiz/auto-b.jpg | quiz/auto-c.jpg | quiz/auto-d.jpg | juist=1 | tijd=20
-VRAAG | Strikvraag: welke paus ging in 2023 de wereld rond? | | quiz/paus-a.jpg | quiz/paus-b.jpg | quiz/paus-c.jpg | quiz/paus-d.jpg | juist=4 | tijd=20 | vorm=staand
+VRAAG | Welke paus is echt? | | quiz/paus-a.jpg | quiz/paus-b.jpg | quiz/paus-c.jpg | quiz/paus-d.jpg | juist=2 | tijd=20 | vorm=vierkant
 VRAAG | Wat dreef er echt in de haven? | | quiz/water-a.jpg | quiz/water-b.jpg | quiz/water-c.jpg | quiz/water-d.jpg | juist=2 | tijd=20
 VRAAG | En welke collega is echt? | | quiz/collega-a.jpg | quiz/collega-b.jpg | quiz/collega-c.jpg | quiz/collega-d.jpg | juist=3 | tijd=20 | vorm=staand
 ROUND | Ronde 2 | Van welk project is dit? | We zoomen in op een render. Raad het project.
@@ -2870,7 +2872,7 @@ function parse(x){
   else if(k==='STAT')c={t:'stat',n:f[1]||'',l:f[2]||'',p:f[3]||'',k:f[4]||'',pj:f[5]||'',tel,sc:['aurora','warp','tunnel','silk','arcs'][ns++%5],fx:'zoom'};
   else if(k==='DEEL'||k==='PART')c={t:'part',n:f[1]||'',a:f[2]||'',b:f[3]||'',sc:'tunnel',fx:'zoom'};
   else if(k==='VIDEO')c={t:'video',src:f[1]||'',a:f[2]||'',sc:'arcs',fx:'zoom'};
-  else if(k==='VRAAG'||k==='QUESTION'){const o=f.slice(3).filter(Boolean).slice(0,4),im=(f[2]||'').split('>').map(x=>x.trim());c={t:'vraag',q:f[1]||'',img:im[0]||'',img2:im[1]||'',o,ok:Math.min(juist,o.length),dur:tijd,pics:o.length>1&&o.every(isPic),tall:vorm==='staand',sc:'rings',fx:'rise'}}
+  else if(k==='VRAAG'||k==='QUESTION'){const o=f.slice(3).filter(Boolean).slice(0,4),im=(f[2]||'').split('>').map(x=>x.trim());c={t:'vraag',q:f[1]||'',img:im[0]||'',img2:im[1]||'',o,ok:Math.min(juist,o.length),dur:tijd,pics:o.length>1&&o.every(isPic),tall:vorm==='staand',sq:vorm==='vierkant',sc:'rings',fx:'rise'}}
   else if(k==='EINDSTAND'||k==='PODIUM')c={t:'podium',a:f[1]||'Het podium',b:f[2]||'',sc:'tunnel',fx:'zoom'};
   else if(k==='JOIN')c={t:'join',a:f[1]||'',b:f[2]||'',sc:'rings',fx:'side'};
   else if(k==='ROUND')c={t:'round',k:f[1]||'',a:f[2]||'',b:f[3]||'',sc:'orb',fx:'zoom'};
@@ -2916,7 +2918,7 @@ function body(c){
  case 'video':return `<div class="lt glow"><span>Polygon</span><span>2026 Wrapped</span></div>${c.a?`<h1 style="font-size:clamp(24px,3.4vw,52px)">${words(c.a,.9)}</h1>`:''}`;
  case 'join':return `<div class="join"><div><h1 class="glow">${words(c.a,.2)}</h1>${c.b?`<p class="txt rise d2" style="margin-left:0">${esc(c.b)}</p>`:''}<p class="site rise d3">Spelcode</p><div class="pin glow rise d3 qcode">${esc(Q.code||'····')}</div><div class="lob rise d4"><p><b class="qnp">0</b> spelers binnen</p><div class="names"></div></div><p class="qmode"></p></div>${qrBox()}</div>`;
  case 'round':return `<p class="kick glow rise d1">${esc(c.k)}</p><h1>${words(c.a,.35)}</h1>${c.b?`<p class="txt rise d3">${esc(c.b)}</p>`:''}<div class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg>Pak je telefoon</div><div class="mini rise d4">${qrBox('sm')}<span>Nog niet binnen? Spelcode <b class="qcode">${esc(Q.code)}</b></span></div>`;
- case 'vraag':{const L='ABCD';return `<div class="qz"><div class="qhead rise d1"><span>Vraag ${qnr(c)} / ${qcards().length}</span><span class="qt"><b>${c.dur}</b></span><span><b class="qa">0</b> / <b class="qnp">0</b> antwoorden</span></div><h2 class="qq">${words(c.q,.15,.05)}</h2>${c.pics?`<div class="igrid${c.tall?' tall':''}">${c.o.map((o,i)=>`<div class="opt iopt o${i}${i+1===c.ok?' ok':''} rise" style="animation-delay:${(.5+i*.15).toFixed(2)}s"><img src="${esc(o)}" alt=""><span class="L">${L[i]}</span><span class="cnt">0</span><span class="bar"><i></i></span></div>`).join('')}</div>`:`<div class="${c.img?'qside':''}">${c.img?`<div class="qimg rise d2"><img class="zq" src="${esc(c.img)}" alt="">${c.img2?`<img class="za" src="${esc(c.img2)}" alt="">`:''}</div>`:''}<div class="opts">${c.o.map((o,i)=>`<div class="opt o${i}${i+1===c.ok?' ok':''} rise" style="animation-delay:${(.6+i*.12).toFixed(2)}s"><span class="L">${L[i]}</span><span class="ot">${esc(o)}</span><span class="cnt">0</span><span class="bar"><i></i></span></div>`).join('')}</div></div>`}<div class="board"><p class="kick glow">Tussenstand na vraag ${qnr(c)}</p><ol></ol></div></div>`}
+ case 'vraag':{const L='ABCD';return `<div class="qz"><div class="qhead rise d1"><span>Vraag ${qnr(c)} / ${qcards().length}</span><span class="qt"><b>${c.dur}</b></span><span><b class="qa">0</b> / <b class="qnp">0</b> antwoorden</span></div><h2 class="qq">${words(c.q,.15,.05)}</h2>${c.pics?`<div class="igrid${c.tall?' tall':c.sq?' sq':''}">${c.o.map((o,i)=>`<div class="opt iopt o${i}${i+1===c.ok?' ok':''} rise" style="animation-delay:${(.5+i*.15).toFixed(2)}s"><img src="${esc(o)}" alt=""><span class="L">${L[i]}</span><span class="cnt">0</span><span class="bar"><i></i></span></div>`).join('')}</div>`:`<div class="${c.img?'qside':''}">${c.img?`<div class="qimg rise d2"><img class="zq" src="${esc(c.img)}" alt="">${c.img2?`<img class="za" src="${esc(c.img2)}" alt="">`:''}</div>`:''}<div class="opts">${c.o.map((o,i)=>`<div class="opt o${i}${i+1===c.ok?' ok':''} rise" style="animation-delay:${(.6+i*.12).toFixed(2)}s"><span class="L">${L[i]}</span><span class="ot">${esc(o)}</span><span class="cnt">0</span><span class="bar"><i></i></span></div>`).join('')}</div></div>`}<div class="board"><p class="kick glow">Tussenstand na vraag ${qnr(c)}</p><ol></ol></div></div>`}
  case 'podium':return `${c.b?`<p class="kick rise d1">${esc(c.b)}</p>`:''}<h1 class="glow">${words(c.a,.3)}</h1><div class="pod"></div><ol class="rest"></ol>`;
  case 'vs':{const R=c.k?2.3:0;return `${ann(c.k)}${c.k?`<p class="kick rise" style="animation-delay:${R+.1}s">${esc(c.k)}</p>`:''}<div class="vs"><div><div class="num glow cu" data-delay="${R*1000}" style="animation-delay:${R}s,${R+2}s">${esc(c.n1)}</div><p class="lbl">${words(c.l1,R+.9)}</p></div><span class="x" style="animation-delay:${R+.8}s">vs</span><div class="side2"><div class="num glow cu" data-delay="${R*1000+500}" style="animation-delay:${R+.5}s,${R+2.6}s">${esc(c.n2)}</div><p class="lbl">${words(c.l2,R+1.3)}</p></div></div>${c.p?`<p class="txt rise" style="animation-delay:${R+1.8}s">${esc(c.p)}</p>`:''}`}
  case 'prompt':return `${flock()}<p class="kick rise d1">${esc(c.k)}</p>${proj(c.pj,.5)}<div class="pbar rise d2"><span class="pi">✦</span><span class="pt"><span class="ty tya" style="--n:${c.a.length}">${esc(c.a)}</span><span class="ty tyb" style="--n:${c.b.length}">${esc(c.b)}</span></span><span class="go">Genereer</span></div><p class="pres st1">${esc(c.r)}</p>`;
