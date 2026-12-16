@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Polygon Quiz</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;600;700;800&family=Unbounded:wght@600;800;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<style>
+:root{color-scheme:dark;--lime:#d8f26a;--lav:#a99cff;--bg:#07060c;--ez:cubic-bezier(.2,.75,.15,1)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:#f4f1ff;font:500 17px/1.4 Figtree,system-ui,sans-serif}
+body{background:radial-gradient(120% 70% at 50% 0%,rgba(169,156,255,.25),transparent 60%),radial-gradient(90% 60% at 50% 110%,rgba(216,242,106,.16),transparent 60%),var(--bg);min-height:100dvh}
+main{min-height:100dvh;display:flex;flex-direction:column;padding:calc(18px + env(safe-area-inset-top)) 18px calc(18px + env(safe-area-inset-bottom))}
+.top{display:flex;justify-content:space-between;align-items:center;font:800 13px Unbounded,sans-serif;color:rgba(220,215,255,.7)}
+.top b{color:var(--lime)}
+.scr{flex:1;display:flex;flex-direction:column;justify-content:center;text-align:center;gap:14px;animation:in .6s var(--ez) both}
+@keyframes in{from{opacity:0;transform:translateY(18px)}}
+h1{font:900 clamp(28px,9vw,42px)/1.05 Unbounded,sans-serif;letter-spacing:-.03em;margin:0}
+h2{font:800 clamp(20px,6vw,28px)/1.15 Unbounded,sans-serif;letter-spacing:-.02em;margin:0}
+.glow{color:var(--lime);text-shadow:0 0 .3em rgba(216,242,106,.55),0 0 1em rgba(216,242,106,.25)}
+p{margin:0;color:rgba(230,226,255,.8)}
+input{width:100%;padding:16px 18px;border-radius:16px;border:1.5px solid rgba(169,156,255,.5);background:rgba(14,11,28,.95);color:#fff;font:700 20px Figtree,sans-serif;text-align:center;outline:none}
+input:focus{border-color:var(--lime);box-shadow:0 0 24px rgba(216,242,106,.3)}
+button{font:inherit;cursor:pointer}
+.go{width:100%;padding:16px;border:0;border-radius:999px;background:var(--lime);color:#0b0a10;font:800 17px Unbounded,sans-serif;box-shadow:0 0 30px rgba(216,242,106,.45)}
+.go:disabled{opacity:.4}
+.err{color:#ffb4a8;font-weight:700;min-height:1.4em}
+.opts{flex:1;display:grid;grid-template-rows:repeat(var(--n),1fr);gap:12px;margin-top:14px}
+.opt{display:flex;align-items:center;gap:14px;padding:14px 18px;border-radius:20px;border:1.5px solid rgba(169,156,255,.5);background:rgba(14,11,28,.95);color:#fff;text-align:left;font:700 20px/1.2 Figtree,sans-serif;transition:transform .15s,opacity .4s,border-color .3s}
+.opt:active{transform:scale(.97)}
+.opt .L{flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:13px;background:var(--lav);color:#0b0a10;font:800 20px Unbounded,sans-serif}
+.opt.o0 .L,.opt.o3 .L{background:var(--lime)}
+.opt.pick{border-color:var(--lime);box-shadow:0 0 30px rgba(216,242,106,.35)}
+.opts.done .opt:not(.pick){opacity:.3}
+.q{font:800 clamp(18px,5.4vw,24px)/1.2 Unbounded,sans-serif;text-align:center;margin-top:10px}
+.tm{height:6px;border-radius:3px;background:rgba(169,156,255,.25);overflow:hidden;margin-top:12px}
+.tm i{display:block;height:100%;background:var(--lime);transform-origin:left}
+.big{font:900 64px/1 Unbounded,sans-serif}
+.ok .big{color:var(--lime);text-shadow:0 0 .3em rgba(216,242,106,.6)}
+.bad .big{color:var(--lav)}
+.pill{display:inline-block;padding:8px 18px;border-radius:999px;background:rgba(14,11,28,.95);border:1px solid rgba(169,156,255,.45);font:800 15px Unbounded,sans-serif;margin:0 auto}
+.dots{display:flex;gap:8px;justify-content:center}.dots i{width:10px;height:10px;border-radius:50%;background:var(--lime);animation:b 1.2s ease-in-out infinite}.dots i:nth-child(2){animation-delay:.2s}.dots i:nth-child(3){animation-delay:.4s}
+@keyframes b{50%{transform:translateY(-8px);opacity:.4}}
+</style>
+</head>
+<body>
+<main>
+ <div class="top"><span>POLYGON QUIZ</span><span id="me"></span></div>
+ <div id="app" class="scr"></div>
+</main>
+<script src="config.js"></script>
+<script>
+const FB='https://www.gstatic.com/firebasejs/10.12.2/';
+const $=s=>document.querySelector(s),app=$('#app');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function loadScript(u){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=no;document.head.append(s)})}
+async function makeNet(){
+ const cfg=window.QUIZ_CONFIG;
+ if(cfg&&cfg.databaseURL){
+  await loadScript(FB+'firebase-app-compat.js');await loadScript(FB+'firebase-database-compat.js');
+  if(!firebase.apps.length)firebase.initializeApp(cfg);const db=firebase.database();
+  return {set:(p,v)=>db.ref(p).set(v),on:(p,fn)=>{const r=db.ref(p),h=x=>fn(x.val());r.on('value',h);return()=>r.off('value',h)}};
+ }
+ // test mode: same browser as the presentation
+ const K='pq-store',bc='BroadcastChannel' in window?new BroadcastChannel('pq'):null;let L=[];
+ const read=()=>{try{return JSON.parse(localStorage.getItem(K))||{}}catch(e){return {}}};
+ const get=(o,p)=>p.split('/').filter(Boolean).reduce((x,k)=>x==null?x:x[k],o);
+ const put=(o,p,v)=>{const ks=p.split('/').filter(Boolean);let x=o;ks.slice(0,-1).forEach(k=>{if(!x[k]||typeof x[k]!=='object')x[k]={};x=x[k]});if(v==null)delete x[ks[ks.length-1]];else x[ks[ks.length-1]]=v};
+ const fire=()=>{const s=read();L.forEach(l=>l.fn(get(s,l.p)??null))};
+ if(bc)bc.onmessage=fire;addEventListener('storage',e=>{if(e.key===K)fire()});
+ return {set:(p,v)=>{const s=read();put(s,p,v);localStorage.setItem(K,JSON.stringify(s));if(bc)bc.postMessage(1);setTimeout(fire);return Promise.resolve()},
+  on:(p,fn)=>{const l={p,fn};L.push(l);setTimeout(()=>fn(get(read(),p)??null));return()=>{L=L.filter(x=>x!==l)}}};
+}
+
+let net,code=new URLSearchParams(location.search).get('g')||'',pid='',name='',S={},players={},scores={},seen={},picked={};
+const show=h=>{app.style.animation='none';app.offsetWidth;app.style.animation='';app.innerHTML=h};
+
+function askCode(){
+ show(`<h1 class="glow">Polygon Quiz</h1><p>Typ de spelcode van het grote scherm.</p><input id="c" inputmode="numeric" maxlength="6" placeholder="0000" autocomplete="off"><button class="go" id="b">Verder</button>`);
+ $('#b').onclick=()=>{const v=$('#c').value.replace(/\D/g,'');if(v.length>=4){code=v;history.replaceState(null,'','?g='+v);askName()}};
+}
+function askName(){
+ const k='pq-me-'+code;try{const m=JSON.parse(localStorage.getItem(k)||'null');if(m&&m.pid){pid=m.pid;name=m.name}}catch(e){}
+ if(pid){join();return}
+ show(`<h1 class="glow">Doe mee</h1><p>Hoe heet je? Zo verschijn je op het grote scherm.</p><input id="n" maxlength="18" placeholder="Je naam" autocomplete="off" enterkeyhint="go"><p class="err" id="e"></p><button class="go" id="b">Ik doe mee</button>`);
+ const go=()=>{const v=$('#n').value.trim().replace(/\s+/g,' ');if(v.length<2){$('#e').textContent='Minstens 2 letters.';return}
+  name=v.slice(0,18);pid='p'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+  try{localStorage.setItem(k,JSON.stringify({pid,name}))}catch(e){}join()};
+ $('#b').onclick=go;$('#n').onkeydown=e=>{if(e.key==='Enter')go()};$('#n').focus();
+}
+async function join(){
+ $('#me').textContent=name;
+ show(`<div class="dots"><i></i><i></i><i></i></div><p>Verbinden…</p>`);
+ try{net=net||await makeNet()}catch(e){show(`<h2>Geen verbinding</h2><p>Controleer je internet en herlaad de pagina.</p>`);return}
+ const g='games/'+code;
+ await net.set(g+'/players/'+pid,{name,t:Date.now()});
+ net.on(g+'/players',v=>{players=v||{};if(S.phase==='board'||S.phase==='end')draw()});
+ net.on(g+'/scores',v=>{scores=v||{};if(S.phase==='board'||S.phase==='end'||S.phase==='reveal')draw()});
+ net.on(g+'/state',v=>{const o=S;S=v||{phase:'lobby'};if(S.phase==='question'&&(o.q!==S.q||o.phase!=='question'))seen[S.q]=performance.now();draw()});
+}
+let resOff=null,res=null,tmr=0;
+function rank(){const L=Object.keys(players).map(id=>({id,pts:scores[id]||0})).sort((a,b)=>b.pts-a.pts);const i=L.findIndex(x=>x.id===pid);return {pos:i+1,of:L.length,pts:scores[pid]||0}}
+function draw(){
+ clearInterval(tmr);if(resOff){resOff();resOff=null}
+ const p=S.phase;
+ if(p==='question'){
+  const q=S.q,n=(S.opts||[]).length,me=picked[q];
+  if(me){show(`<div class="pill">Vraag ${S.nr} / ${S.tot}</div><h2>Antwoord verstuurd</h2><p>Je koos <b>${'ABCD'[me-1]}</b>: ${esc(S.opts[me-1])}</p><div class="dots"><i></i><i></i><i></i></div>`);return}
+  show(`<div class="pill">Vraag ${S.nr} / ${S.tot}</div><div class="q">${esc(S.text||'')}</div><div class="tm"><i id="t"></i></div><div class="opts" style="--n:${n}">${S.opts.map((o,i)=>`<button class="opt o${i}" data-i="${i+1}"><span class="L">${'ABCD'[i]}</span><span>${esc(o)}</span></button>`).join('')}</div>`);
+  app.style.justifyContent='flex-start';
+  const t0=seen[q]||performance.now(),dur=(S.dur||20)*1000,bar=$('#t');
+  tmr=setInterval(()=>{const f=Math.max(0,1-(performance.now()-t0)/dur);bar.style.transform=`scaleX(${f})`;if(!f){clearInterval(tmr);if(!picked[q]){app.querySelectorAll('.opt').forEach(b=>b.disabled=true);app.querySelector('.opts').classList.add('done')}}},100);
+  app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+   if(picked[q]||b.disabled)return;const a=+b.dataset.i;picked[q]=a;
+   b.classList.add('pick');app.querySelector('.opts').classList.add('done');
+   net.set('games/'+code+'/answers/'+q+'/'+pid,{a,ms:Math.round(performance.now()-t0)});
+   if(navigator.vibrate)navigator.vibrate(30);setTimeout(draw,500)});
+  return;
+ }
+ app.style.justifyContent='';
+ if(p==='reveal'){
+  const rq=S.q;
+  resOff=net.on('games/'+code+'/results/'+rq,v=>{if(S.phase!=='reveal'||S.q!==rq)return;res=v;const r=v&&v.per&&v.per[pid];
+   if(!picked[S.q]&&!r){show(`<div class="bad"><div class="big">⏱</div></div><h2>Te laat!</h2><p>Het juiste antwoord was <b>${'ABCD'[S.correct-1]}</b>: ${esc((S.opts||[])[S.correct-1]||'')}</p>`);return}
+   const ok=r?r.ok:picked[S.q]===S.correct,pts=r?r.pts:0;
+   show(`<div class="${ok?'ok':'bad'}"><div class="big">${ok?'✓':'✕'}</div></div><h1 class="${ok?'glow':''}">${ok?'Juist!':'Helaas…'}</h1>${ok?`<div class="pill">+${pts.toLocaleString('nl-BE')}</div>`:`<p>Het juiste antwoord was <b>${'ABCD'[S.correct-1]}</b>: ${esc((S.opts||[])[S.correct-1]||'')}</p>`}`)});
+  return;
+ }
+ if(p==='board'){const r=rank();show(`<div class="pill">Na vraag ${S.nr} / ${S.tot}</div><p>Je staat</p><div class="big glow">${r.pos||'–'}<span style="font-size:.4em">e</span></div><p>van ${r.of} spelers, met <b>${r.pts.toLocaleString('nl-BE')}</b> punten.</p>`);return}
+ if(p==='end'){const r=rank();show(`<h2>Einde van de quiz</h2><div class="big glow">${r.pos||'–'}<span style="font-size:.4em">e</span></div><p>${r.pos===1?'Je hebt gewonnen! 🏆':r.pos&&r.pos<=3?'Je staat op het podium!':'Bedankt om mee te spelen.'}</p><div class="pill">${r.pts.toLocaleString('nl-BE')} punten</div><p>Kijk naar het grote scherm.</p>`);return}
+ show(`<h1 class="glow">Je bent binnen!</h1><p>Kijk naar het grote scherm. De vragen verschijnen hier vanzelf.</p><div class="dots"><i></i><i></i><i></i></div>`);
+}
+code?askName():askCode();
+</script>
+</body>
+</html>
