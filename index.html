@@ -132,6 +132,22 @@ body.vidslide header,body.vidslide footer{opacity:0}
 [data-step="1"] .opt.ok{border-color:var(--lime);box-shadow:0 0 34px rgba(216,242,106,.45);transform:scale(1.03)}
 [data-step="1"] .opt .cnt{opacity:1}
 [data-step="1"] .qt,[data-step="2"] .qt{visibility:hidden}
+.igrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(8px,1.2vw,16px);width:min(100%,calc((100vh - 320px)*1.78));margin:0 auto}
+.igrid.tall{grid-template-columns:repeat(4,minmax(0,1fr));width:min(100%,calc((100vh - 320px)*2.8))}
+.iopt{padding:0;aspect-ratio:16/9;display:block}
+.igrid.tall .iopt{aspect-ratio:2/3}
+.iopt img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.iopt .L{position:absolute;left:10px;top:10px;z-index:1;box-shadow:0 2px 12px rgba(0,0,0,.5)}
+.iopt .cnt{position:absolute;right:10px;top:10px;z-index:1;padding:4px 12px;border-radius:999px;background:rgba(9,7,18,.9)}
+.iopt .bar{z-index:1;height:7px}
+[data-step="1"] .iopt.ok{border-width:3px}
+.qside{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(14px,2.4vw,36px);align-items:center}
+.qside .qimg{position:relative;height:min(52vh,520px);aspect-ratio:1;margin:0;transition:aspect-ratio .8s}
+.qside .qimg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:16px}
+.qside .opts{grid-template-columns:minmax(0,1fr)}
+.qimg .za{opacity:0;transition:opacity .9s var(--ez)}
+[data-step="1"] .qimg:has(.za){aspect-ratio:4/3}
+[data-step="1"] .qimg .za{opacity:1}
 .board{display:none}
 [data-step="2"] .qz>:not(.board){display:none}
 [data-step="2"] .board{display:block}
@@ -2629,6 +2645,8 @@ var qrcode = function() {
 {
 const SAMPLE=`// Polygon Wrapped 2026
 // Projectnaam: laatste veld van STAT, TITEL of PROMPT (laat leeg = geen project tonen)
+// MUZIEK | bestand.mp3 speelt vanaf hier tot de volgende MUZIEK-regel (MUZIEK | stop = stil)
+MUZIEK | muziek/1-adventure-of-a-lifetime.mp3
 TITEL | Jullie jaar in cijfers, feitjes en renders… | Veel renders.
 // ===== 01 =====
 DEEL | 01 | Enkele cijfers
@@ -2638,6 +2656,7 @@ DUO | Dit jaar renderden we… | 21.418 | testbeelden | 3.106 | afgewerkte beeld
 STAT | 289 GB | | De server heeft er nog altijd rugpijn van. | Ons zwaarste project woog… | Springvis Paddock
 STAT | 108 | Max-bestanden | Bindingsangst, maar dan in 3D. | Het project met de meeste Max-bestanden… | Seir Wetteren
 STAT | 76 | Algemeen Model_076.max | De andere 75 waren ook bijna goed. | Ons hoogste versienummer… | DCB, Braine-le-Comte
+MUZIEK | muziek/2-digital-love.mp3
 TITEL | P3412 A 2026.09.18 copy122sq copydfd.jpg | Zolang je het zelf maar snapt… | Bestandsnaam van het jaar | Vanhout, De Wampoort | scene=silk
 STAT | 130 | bestanden opgeslagen tussen 22u en 6u | Spant de kroon met 22. Slapen is een render-instelling. | De nachtploeg… | De Wampoort, Arendonk
 STAT | 04:09 | 's nachts | Toepasselijker kan niet. | Onze laatste save van het jaar, om… | Donkerstraat | scene=tunnel
@@ -2645,26 +2664,38 @@ STAT | 13 | projecten aan de kust | We renderen het strand vaker dan we het zien
 PROMPT | Prompt van het jaar | place sheeps behind a fence | AI liet zich een beetje meeslepen. | less sheeps | CIRCL Waasmunster
 STAT | 1000+ | keer "Movin' to the Sun" op de radio | De radio is het nog niet beu, en wij ook niet. | Het meest gedraaide lied van het jaar… | | tel=turbo
 // ===== 02 =====
+MUZIEK | quiz-muziek.mp3
 DEEL | 02 | Even quizen | Haal jullie telefoons maar boven.
 // Op deze slide wacht de presentatie tot je klikt: iedereen scant de code en kiest een naam.
 JOIN | Doe mee | Scan de code met je gsm en kies een naam. Geen teams: ieder voor zich.
-ROUND | Ronde 1 | Wie is wie? | Babyfoto's. Raad welke collega dit ooit was.
-// VRAAG | vraag | foto.jpg (of leeg) | antwoord A | antwoord B | antwoord C | antwoord D | juist=nummer | tijd=seconden
-VRAAG | Wie is deze baby? | | Collega A | Collega B | Collega C | Collega D | juist=1 | tijd=20
-VRAAG | En wie is dit? | | Collega A | Collega B | Collega C | Collega D | juist=3 | tijd=20
-ROUND | Ronde 2 | Van wie is dit project? | Eén klein detail. Raad het project.
-VRAAG | Van welk project is dit detail? | | Project A | Project B | Project C | Project D | juist=2 | tijd=20
+ROUND | Ronde 1 | Echt of AI? | Eén beeld is echt. De andere drie zijn gemaakt met AI.
+// VRAAG | vraag | foto (of leeg) | antwoord A | B | C | D | juist=nummer | tijd=seconden
+// Antwoorden mogen ook foto's zijn (quiz/x.jpg). vorm=staand = vier staande foto's naast elkaar.
+// Foto bij de vraag met "vraag.jpg > antwoord.jpg": het tweede beeld verschijnt bij het antwoord.
+VRAAG | Welk beeld is echt? | | quiz/fruit-a.jpg | quiz/fruit-b.jpg | quiz/fruit-c.jpg | quiz/fruit-d.jpg | juist=3 | tijd=20
+VRAAG | Welke auto is echt? | | quiz/auto-a.jpg | quiz/auto-b.jpg | quiz/auto-c.jpg | quiz/auto-d.jpg | juist=1 | tijd=20
+VRAAG | Welke paus is echt? | | quiz/paus-a.jpg | quiz/paus-b.jpg | quiz/paus-c.jpg | quiz/paus-d.jpg | juist=4 | tijd=20 | vorm=staand
+VRAAG | Wat dreef er echt in de haven? | | quiz/water-a.jpg | quiz/water-b.jpg | quiz/water-c.jpg | quiz/water-d.jpg | juist=2 | tijd=20
+VRAAG | En welke collega is echt? | | quiz/collega-a.jpg | quiz/collega-b.jpg | quiz/collega-c.jpg | quiz/collega-d.jpg | juist=3 | tijd=20 | vorm=staand
+ROUND | Ronde 2 | Van welk project is dit? | We zoomen in op een render. Raad het project.
+VRAAG | Van welk project is dit? | quiz/zoom-1.jpg > quiz/zoom-1-volledig.jpg | Seir Wetteren | Museum Plantin-Moretus | Domax Loft Sint-Niklaas | Recolettenhof Poperinge | juist=2 | tijd=20
+VRAAG | Van welk project is dit? | quiz/zoom-2.jpg > quiz/zoom-2-volledig.jpg | Keizerpark Wingene | CIRCL Aalter | Wandelbrug Waregem | Springvis Paddock | juist=3 | tijd=20
+VRAAG | Van welk project is dit? | quiz/zoom-3.jpg > quiz/zoom-3-volledig.jpg | Event Company Antwerpen | De Wampoort, Arendonk | Magvam, Business Park VII | CIRCL Haacht | juist=1 | tijd=20
+VRAAG | Van welk project is dit? | quiz/zoom-4.jpg > quiz/zoom-4-volledig.jpg | Ardea Terra, Bekkevoort | Keizerpark Wingene | Villa Berkenhof | DCB, Braine-le-Comte | juist=4 | tijd=20
+VRAAG | Van welk project is dit? | quiz/zoom-5.jpg > quiz/zoom-5-volledig.jpg | Imaginn Micasa | Domax Loft Sint-Niklaas | Recolettenhof Poperinge | Condor, Koningslo | juist=2 | tijd=20
 EINDSTAND | Het podium | En de winnaar van de Polygon-quiz is…
 // ===== MENSEN =====
+MUZIEK | muziek/3-azizam.mp3
 TITEL | Dit jaar moeten we ook afscheid nemen. | | | scene=silk
 // Foto: naam ~ ~ bestandsnaam.jpg
 FAREWELL | Dag, en bedankt | Julie ~ ~ julie.jpg; Sarah ~ ~ sarah.jpg | Uit het oog, maar niet uit het hart.
+MUZIEK | muziek/4-flower-in-a-hurricane.mp3
 TITEL | En de werknemer van het jaar is… | Tromgeroffel, alstublieft. | De grote prijs | scene=tunnel
 AWARD | Werknemer van het jaar | Claude | Ziektedagen:0 | Verlof:0 | Koffies:0 | Uren online:8.760 | Werkt 24/7; Klaagt nooit; Vraagt geen opslag; Eet nooit de laatste koek op
 TITEL | Een boodschap van onze grootste fan | | | scene=tunnel
 // Slotvideo. Na afloop blijft het slotbeeld live staan tot je klikt.
 VIDEO | wrapped-video.mp4`;
-const KEY='polygon-wrapped-2026-v13',PINKEY='polygon-wrapped-pin';
+const KEY='polygon-wrapped-2026-v14',PINKEY='polygon-wrapped-pin';
 const ACC=[['#d8f26a','rgba(216,242,106,.55)','rgba(216,242,106,.22)'],['#a99cff','rgba(169,156,255,.6)','rgba(169,156,255,.25)']];
 const SH=['12,2 22,20 2,20','12,1.5 22.5,12 12,22.5 1.5,12','12,2 22,9.3 18.2,21.5 5.8,21.5 2,9.3','7,2.5 17,2.5 22,12 17,21.5 7,21.5 2,12'];
 const ICONS={
@@ -2824,19 +2855,21 @@ function setPin(v){
 /* ---------- script ---------- */
 function load(){try{src=localStorage.getItem(KEY)||SAMPLE}catch(e){src=SAMPLE}}
 function save(x){try{localStorage.setItem(KEY,x)}catch(e){}}
+const isPic=x=>/\.(jpe?g|png|webp|gif|avif)$/i.test(x);
 function parse(x){
- const out=[];let ns=0,nt=0;
+ const out=[];let ns=0,nt=0,mus='';
  for(const raw of x.split('\n')){
   const line=raw.trim();if(!line||line.startsWith('//'))continue;
   let f=line.split('|').map(s=>s.trim()),sc=null;
-  let tel='',juist=1,tijd=20;
-  for(let o;(o=f.length>1&&f[f.length-1].match(/^(scene|tel|juist|tijd)=(\w+)$/i));f.pop()){const k=o[1].toLowerCase(),v=o[2].toLowerCase();if(k==='tel')tel=v;else if(k==='juist')juist=+v||1;else if(k==='tijd')tijd=Math.max(5,+v||20);else if(MODE[v]!==undefined)sc=v}
+  let tel='',juist=1,tijd=20,vorm='';
+  if(/^(MUZIEK|MUSIC)$/i.test(f[0])){mus=/^(stop|geen|)$/i.test(f[1]||'')?'':f[1];continue}
+  for(let o;(o=f.length>1&&f[f.length-1].match(/^(scene|tel|juist|tijd|vorm)=(\w+)$/i));f.pop()){const k=o[1].toLowerCase(),v=o[2].toLowerCase();if(k==='tel')tel=v;else if(k==='vorm')vorm=v;else if(k==='juist')juist=+v||1;else if(k==='tijd')tijd=Math.max(5,+v||20);else if(MODE[v]!==undefined)sc=v}
   const k=f[0].toUpperCase();let c=null;
   if(k==='TITEL'||k==='TITLE')c={t:'title',a:f[1]||'',b:f[2]||'',k:f[3]||'',pj:f[4]||'',sc:nt++?['silk','tunnel','orb'][nt%3]:'arcs',fx:nt===1?'zoom':['drop','rise','zoom'][nt%3]};
   else if(k==='STAT')c={t:'stat',n:f[1]||'',l:f[2]||'',p:f[3]||'',k:f[4]||'',pj:f[5]||'',tel,sc:['aurora','warp','tunnel','silk','arcs'][ns++%5],fx:'zoom'};
   else if(k==='DEEL'||k==='PART')c={t:'part',n:f[1]||'',a:f[2]||'',b:f[3]||'',sc:'tunnel',fx:'zoom'};
   else if(k==='VIDEO')c={t:'video',src:f[1]||'',a:f[2]||'',sc:'arcs',fx:'zoom'};
-  else if(k==='VRAAG'||k==='QUESTION'){const o=f.slice(3).filter(Boolean).slice(0,4);c={t:'vraag',q:f[1]||'',img:f[2]||'',o,ok:Math.min(juist,o.length),dur:tijd,sc:'rings',fx:'rise'}}
+  else if(k==='VRAAG'||k==='QUESTION'){const o=f.slice(3).filter(Boolean).slice(0,4),im=(f[2]||'').split('>').map(x=>x.trim());c={t:'vraag',q:f[1]||'',img:im[0]||'',img2:im[1]||'',o,ok:Math.min(juist,o.length),dur:tijd,pics:o.length>1&&o.every(isPic),tall:vorm==='staand',sc:'rings',fx:'rise'}}
   else if(k==='EINDSTAND'||k==='PODIUM')c={t:'podium',a:f[1]||'Het podium',b:f[2]||'',sc:'tunnel',fx:'zoom'};
   else if(k==='JOIN')c={t:'join',a:f[1]||'',b:f[2]||'',sc:'rings',fx:'side'};
   else if(k==='ROUND')c={t:'round',k:f[1]||'',a:f[2]||'',b:f[3]||'',sc:'orb',fx:'zoom'};
@@ -2846,7 +2879,7 @@ function parse(x){
   else if(k==='TYPE')c={t:'type',n:f[1]||'',ty:f[2]||'',p:f[3]||'',sc:'tunnel',fx:'zoom'};
   else if(k==='FAREWELL')c={t:'farewell',a:f[1]||'',ppl:(f[2]||'').split(';').map(s=>s.trim()).filter(Boolean).map(s=>s.split('~').map(z=>z.trim())),p:f[3]||'',sc:'arcs',fx:'rise'};
   else if(k==='AWARD')c={t:'award',a:f[1]||'',n:f[2]||'',st:f.slice(3).filter(isKV).map(kv),p:f.slice(3).filter(s=>s&&!isKV(s)).join('; '),sc:'arcs',fx:'side'};
-  if(c){if(sc)c.sc=sc;out.push(c)}
+  if(c){if(sc)c.sc=sc;c.mus=c.t==='video'?'':mus;out.push(c)}
  }
  if(!out.length)out.push({t:'title',a:'Leeg script',b:'Klik op het potloodje om inhoud toe te voegen.',k:'',sc:'arcs',fx:'rise'});
  return out;
@@ -2882,7 +2915,7 @@ function body(c){
  case 'video':return `<div class="lt glow"><span>Polygon</span><span>2026 Wrapped</span></div>${c.a?`<h1 style="font-size:clamp(24px,3.4vw,52px)">${words(c.a,.9)}</h1>`:''}`;
  case 'join':return `<div class="join"><div><h1 class="glow">${words(c.a,.2)}</h1>${c.b?`<p class="txt rise d2" style="margin-left:0">${esc(c.b)}</p>`:''}<p class="site rise d3">Spelcode</p><div class="pin glow rise d3 qcode">${esc(Q.code||'····')}</div><div class="lob rise d4"><p><b class="qnp">0</b> spelers binnen</p><div class="names"></div></div><p class="qmode"></p></div>${qrBox()}</div>`;
  case 'round':return `<p class="kick glow rise d1">${esc(c.k)}</p><h1>${words(c.a,.35)}</h1>${c.b?`<p class="txt rise d3">${esc(c.b)}</p>`:''}<div class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg>Pak je telefoon</div><div class="mini rise d4">${qrBox('sm')}<span>Nog niet binnen? Spelcode <b class="qcode">${esc(Q.code)}</b></span></div>`;
- case 'vraag':{const L='ABCD';return `<div class="qz"><div class="qhead rise d1"><span>Vraag ${qnr(c)} / ${qcards().length}</span><span class="qt"><b>${c.dur}</b></span><span><b class="qa">0</b> / <b class="qnp">0</b> antwoorden</span></div><h2 class="qq">${words(c.q,.15,.05)}</h2>${c.img?`<div class="qimg rise d2"><img src="${esc(c.img)}" alt=""></div>`:''}<div class="opts">${c.o.map((o,i)=>`<div class="opt o${i}${i+1===c.ok?' ok':''} rise" style="animation-delay:${(.6+i*.12).toFixed(2)}s"><span class="L">${L[i]}</span><span class="ot">${esc(o)}</span><span class="cnt">0</span><span class="bar"><i></i></span></div>`).join('')}</div><div class="board"><p class="kick glow">Tussenstand na vraag ${qnr(c)}</p><ol></ol></div></div>`}
+ case 'vraag':{const L='ABCD';return `<div class="qz"><div class="qhead rise d1"><span>Vraag ${qnr(c)} / ${qcards().length}</span><span class="qt"><b>${c.dur}</b></span><span><b class="qa">0</b> / <b class="qnp">0</b> antwoorden</span></div><h2 class="qq">${words(c.q,.15,.05)}</h2>${c.pics?`<div class="igrid${c.tall?' tall':''}">${c.o.map((o,i)=>`<div class="opt iopt o${i}${i+1===c.ok?' ok':''} rise" style="animation-delay:${(.5+i*.15).toFixed(2)}s"><img src="${esc(o)}" alt=""><span class="L">${L[i]}</span><span class="cnt">0</span><span class="bar"><i></i></span></div>`).join('')}</div>`:`<div class="${c.img?'qside':''}">${c.img?`<div class="qimg rise d2"><img class="zq" src="${esc(c.img)}" alt="">${c.img2?`<img class="za" src="${esc(c.img2)}" alt="">`:''}</div>`:''}<div class="opts">${c.o.map((o,i)=>`<div class="opt o${i}${i+1===c.ok?' ok':''} rise" style="animation-delay:${(.6+i*.12).toFixed(2)}s"><span class="L">${L[i]}</span><span class="ot">${esc(o)}</span><span class="cnt">0</span><span class="bar"><i></i></span></div>`).join('')}</div></div>`}<div class="board"><p class="kick glow">Tussenstand na vraag ${qnr(c)}</p><ol></ol></div></div>`}
  case 'podium':return `${c.b?`<p class="kick rise d1">${esc(c.b)}</p>`:''}<h1 class="glow">${words(c.a,.3)}</h1><div class="pod"></div><ol class="rest"></ol>`;
  case 'vs':{const R=c.k?2.3:0;return `${ann(c.k)}${c.k?`<p class="kick rise" style="animation-delay:${R+.1}s">${esc(c.k)}</p>`:''}<div class="vs"><div><div class="num glow cu" data-delay="${R*1000}" style="animation-delay:${R}s,${R+2}s">${esc(c.n1)}</div><p class="lbl">${words(c.l1,R+.9)}</p></div><span class="x" style="animation-delay:${R+.8}s">vs</span><div class="side2"><div class="num glow cu" data-delay="${R*1000+500}" style="animation-delay:${R+.5}s,${R+2.6}s">${esc(c.n2)}</div><p class="lbl">${words(c.l2,R+1.3)}</p></div></div>${c.p?`<p class="txt rise" style="animation-delay:${R+1.8}s">${esc(c.p)}</p>`:''}`}
  case 'prompt':return `${flock()}<p class="kick rise d1">${esc(c.k)}</p>${proj(c.pj,.5)}<div class="pbar rise d2"><span class="pi">✦</span><span class="pt"><span class="ty tya" style="--n:${c.a.length}">${esc(c.a)}</span><span class="ty tyb" style="--n:${c.b.length}">${esc(c.b)}</span></span><span class="go">Genereer</span></div><p class="pres st1">${esc(c.r)}</p>`;
@@ -3039,14 +3072,20 @@ function quizUI(){
   if(rest)rest.innerHTML=rk.slice(3,10).map((x,i)=>`<li><b>${i+4}</b>${esc(x.name)}<em>${x.pts.toLocaleString('nl-BE')}</em></li>`).join('');
  }
 }
-// quiz music: quiz-muziek.mp3 next to this page; loud during a question, softer around it
-const MUS=new Audio();MUS.loop=true;MUS.preload='none';let musI=0;
+// background music: each card carries the track of the last MUZIEK line above it; tracks crossfade
+const BG={a:null,src:''};
+function fadeEl(a,to,ms,done){clearInterval(a._f);const v0=a.volume,t0=performance.now();a._f=setInterval(()=>{const p=Math.min(1,(performance.now()-t0)/ms);a.volume=Math.max(0,Math.min(1,v0+(to-v0)*p));if(p>=1){clearInterval(a._f);if(done)done()}},40)}
 function music(c){
- const on=['join','round','vraag','podium'].includes(c.t),vol=!on?0:c.t==='vraag'&&step===0?1:c.t==='vraag'?.35:.7;
- if(on){if(!MUS.getAttribute('src')){MUS.src='quiz-muziek.mp3';MUS.volume=0}if(MUS.paused)MUS.play().catch(()=>{})}
- clearInterval(musI);const v0=MUS.volume,t0=performance.now(),D=on?700:1800;
- musI=setInterval(()=>{const p=Math.min(1,(performance.now()-t0)/D);MUS.volume=Math.max(0,Math.min(1,v0+(vol-v0)*p));if(p>=1){clearInterval(musI);if(!on)MUS.pause()}},50);
+ const src=c.mus||'',vol=!src?0:c.t==='vraag'?(step===0?.9:.35):c.t==='join'||c.t==='round'||c.t==='podium'?.7:.6;
+ if(src!==BG.src){
+  const old=BG.a;if(old)fadeEl(old,0,1600,()=>old.pause());
+  BG.src=src;BG.a=null;
+  if(src){const a=new Audio(src);a.loop=true;a.volume=0;BG.a=a;a.play().catch(()=>{})}
+ }
+ if(BG.a){if(BG.a.paused)BG.a.play().catch(()=>{});fadeEl(BG.a,vol,900)}
 }
+// browsers only allow sound after the first click or key press
+['pointerdown','keydown'].forEach(ev=>document.addEventListener(ev,()=>{if(BG.a&&BG.a.paused)BG.a.play().catch(()=>{})},true));
 
 /* ---------- automatisch afspelen ---------- */
 let auto=true,autoT=0;
