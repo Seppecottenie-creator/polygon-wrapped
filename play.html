@@ -36,6 +36,7 @@ button{font:inherit;cursor:pointer}
 .opts.pics{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}
 .opts.pics .opt{position:relative;padding:0;overflow:hidden}
 .opts.pics .opt img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.opts.pics .opt img.zin{inset:auto 5% 5% 5%;width:90%;height:auto;aspect-ratio:720/278;border-radius:8px;border:2px solid rgba(255,255,255,.85)}
 .opts.pics .opt .L{position:absolute;left:8px;top:8px;z-index:1}
 .ans{display:block;max-width:70vw;max-height:30vh;margin:12px auto 0;border-radius:12px}
 .q{font:800 clamp(18px,5.4vw,24px)/1.2 Unbounded,sans-serif;text-align:center;margin-top:10px}
@@ -106,15 +107,16 @@ async function join(){
 }
 let resOff=null,res=null,tmr=0;
 function rank(){const L=Object.keys(players).map(id=>({id,pts:scores[id]||0})).sort((a,b)=>b.pts-a.pts);const i=L.findIndex(x=>x.id===pid);return {pos:i+1,of:L.length,pts:scores[pid]||0}}
-const isPic=x=>/\.(jpe?g|png|webp|gif|avif)$/i.test(x||'');
-const lab=o=>isPic(o)?`<img class="ans" src="${esc(o)}" alt="">`:esc(o);
+const parts=o=>(o||'').split('+').map(x=>x.trim());
+const isPic=x=>/\.(jpe?g|png|webp|gif|avif)$/i.test(parts(x)[0]);
+const lab=o=>isPic(o)?`<img class="ans" src="${esc(parts(o)[0])}" alt="">`:esc(o);
 function draw(){
  clearInterval(tmr);if(resOff){resOff();resOff=null}
  const p=S.phase;
  if(p==='question'){
   const q=S.q,n=(S.opts||[]).length,me=picked[q];
   if(me){show(`<div class="pill">Vraag ${S.nr} / ${S.tot}</div><h2>Antwoord verstuurd</h2><p>Je koos <b>${'ABCD'[me-1]}</b>: ${lab(S.opts[me-1])}</p><div class="dots"><i></i><i></i><i></i></div>`);return}
-  show(`<div class="pill">Vraag ${S.nr} / ${S.tot}</div><div class="q">${esc(S.text||'')}</div><div class="tm"><i id="t"></i></div><div class="opts${S.opts.every(isPic)?' pics':''}" style="--n:${n}">${S.opts.map((o,i)=>`<button class="opt o${i}" data-i="${i+1}"><span class="L">${'ABCD'[i]}</span>${isPic(o)?`<img src="${esc(o)}" alt="">`:`<span>${esc(o)}</span>`}</button>`).join('')}</div>`);
+  show(`<div class="pill">Vraag ${S.nr} / ${S.tot}</div><div class="q">${esc(S.text||'')}</div><div class="tm"><i id="t"></i></div><div class="opts${S.opts.every(isPic)?' pics':''}" style="--n:${n}">${S.opts.map((o,i)=>`<button class="opt o${i}" data-i="${i+1}"><span class="L">${'ABCD'[i]}</span>${isPic(o)?`<img src="${esc(parts(o)[0])}" alt="">${parts(o)[1]?`<img class="zin" src="${esc(parts(o)[1])}" alt="">`:''}`:`<span>${esc(o)}</span>`}</button>`).join('')}</div>`);
   app.style.justifyContent='flex-start';
   const t0=seen[q]||performance.now(),dur=(S.dur||20)*1000,bar=$('#t');
   tmr=setInterval(()=>{const f=Math.max(0,1-(performance.now()-t0)/dur);bar.style.transform=`scaleX(${f})`;if(!f){clearInterval(tmr);if(!picked[q]){app.querySelectorAll('.opt').forEach(b=>b.disabled=true);app.querySelector('.opts').classList.add('done')}}},100);

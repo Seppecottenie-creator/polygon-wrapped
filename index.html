@@ -139,6 +139,7 @@ body.vidslide header,body.vidslide footer{opacity:0}
 .igrid.sq{grid-template-columns:repeat(4,minmax(0,1fr));width:min(100%,calc((100vh - 320px)*4.1))}
 .igrid.sq .iopt{aspect-ratio:1}
 .iopt img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.iopt img.zin{inset:auto 6% 7% 6%;width:88%;height:auto;aspect-ratio:720/278;border-radius:10px;border:2px solid rgba(255,255,255,.85);box-shadow:0 6px 24px rgba(0,0,0,.55)}
 .iopt .L{position:absolute;left:10px;top:10px;z-index:1;box-shadow:0 2px 12px rgba(0,0,0,.5)}
 .iopt .cnt{position:absolute;right:10px;top:10px;z-index:1;padding:4px 12px;border-radius:999px;background:rgba(9,7,18,.9)}
 .iopt .bar{z-index:1;height:7px}
@@ -2653,7 +2654,7 @@ TITEL | Jullie jaar in cijfers, feitjes en renders… | Veel renders.
 // ===== 01 =====
 DEEL | 01 | Enkele cijfers
 STAT | 126+ | projecten | Allemaal getest, gerenderd, aangepast en nog eens aangepast. | In 2026 werkten we aan…
-STAT | 13 | projecten op 10 december | Multitasken, of eerder paniek? | Productieve dag… | J&E nor; Ardea Terra, Bekkevoort Wersbeek; CIRCL Aalter; Keizerpark Wingene; Architectuur.be, Veldstraat Leuven; Magvam, Business Park VII; B Plus, Dorpsplein Assent; Condor, Budha Koningslo; CIRCL Leuven; Imaginn Micasa; Danilith, Recolettenhof Poperinge; CIRCL Haacht; De Lombaert, Villa Berkenhof
+STAT | 13 | projecten op 10 december | Multitasken, of eerder paniek? | Meest productieve dag… | J&E nor; Ardea Terra, Bekkevoort Wersbeek; CIRCL Aalter; Keizerpark Wingene; Architectuur.be, Veldstraat Leuven; Magvam, Business Park VII; B Plus, Dorpsplein Assent; Condor, Budha Koningslo; CIRCL Leuven; Imaginn Micasa; Danilith, Recolettenhof Poperinge; CIRCL Haacht; De Lombaert, Villa Berkenhof
 DUO | Dit jaar renderden we… | 21.418 | testbeelden | 3.106 | afgewerkte beelden | Dat zijn ongeveer 7 testbeelden per afgewerkt beeld.
 STAT | 289 GB | | De server heeft er nog altijd rugpijn van. | Ons zwaarste project woog… | Springvis Paddock
 STAT | 108 | Max-bestanden | Bindingsangst, maar dan in 3D. | Het project met de meeste Max-bestanden… | Seir Wetteren
@@ -2675,7 +2676,7 @@ ROUND | Ronde 1 | Echt of AI? | Eén beeld is echt. De andere drie zijn gemaakt 
 // Foto bij de vraag met "vraag.jpg > antwoord.jpg": het tweede beeld verschijnt bij het antwoord.
 VRAAG | Welk beeld is echt? | | quiz/fruit-a.jpg | quiz/fruit-b.jpg | quiz/fruit-c.jpg | quiz/fruit-d.jpg | juist=3 | tijd=20
 VRAAG | Welke auto is echt? | | quiz/auto-a.jpg | quiz/auto-b.jpg | quiz/auto-c.jpg | quiz/auto-d.jpg | juist=1 | tijd=20
-VRAAG | Welke paus is echt? | | quiz/paus-a.jpg | quiz/paus-b.jpg | quiz/paus-c.jpg | quiz/paus-d.jpg | juist=2 | tijd=20 | vorm=vierkant
+VRAAG | Welke paus is echt? | | quiz/paus-a.jpg + quiz/paus-a-schoenen.jpg | quiz/paus-b.jpg + quiz/paus-b-schoenen.jpg | quiz/paus-c.jpg + quiz/paus-c-schoenen.jpg | quiz/paus-d.jpg + quiz/paus-d-schoenen.jpg | juist=2 | tijd=20 | vorm=vierkant
 VRAAG | Wat dreef er echt in de haven? | | quiz/water-a.jpg | quiz/water-b.jpg | quiz/water-c.jpg | quiz/water-d.jpg | juist=2 | tijd=20
 VRAAG | En welke collega is echt? | | quiz/collega-a.jpg | quiz/collega-b.jpg | quiz/collega-c.jpg | quiz/collega-d.jpg | juist=3 | tijd=20 | vorm=staand
 ROUND | Ronde 2 | Van welk project is dit? | We zoomen in op een render. Raad het project.
@@ -2694,7 +2695,7 @@ FAREWELL | Dag, en bedankt | Julie ~ ~ julie.jpg; Sarah ~ ~ sarah.jpg | Uit het 
 MUZIEK | muziek/4-flower-in-a-hurricane.mp3
 TITEL | En de werknemer van het jaar is… | Tromgeroffel, alstublieft. | De grote prijs | scene=tunnel
 AWARD | Werknemer van het jaar | Claude | Ziektedagen:0 | Verlof:0 | Koffies:0 | Uren online:8.760 | Werkt 24/7; Klaagt nooit; Vraagt geen opslag; Eet nooit de laatste koek op
-TITEL | Een boodschap van onze grootste fan | | | scene=tunnel
+TITEL | Een boodschap van een grote fan | | | scene=tunnel
 // Slotvideo. Na afloop blijft het slotbeeld live staan tot je klikt.
 VIDEO | wrapped-video.mp4`;
 const KEY='polygon-wrapped-2026-v14',PINKEY='polygon-wrapped-pin';
@@ -2858,7 +2859,9 @@ function setPin(v){
 /* ---------- script ---------- */
 function load(){try{src=localStorage.getItem(KEY)||SAMPLE}catch(e){src=SAMPLE}}
 function save(x){try{localStorage.setItem(KEY,x)}catch(e){}}
-const isPic=x=>/\.(jpe?g|png|webp|gif|avif)$/i.test(x);
+// "foto.jpg + detail.jpg": the second picture is shown as a zoomed inset at the bottom of the tile
+const isPic=x=>/\.(jpe?g|png|webp|gif|avif)$/i.test(x.split('+')[0].trim());
+const picHTML=o=>{const [m,z]=o.split('+').map(x=>x.trim());return `<img src="${esc(m)}" alt="">${z?`<img class="zin" src="${esc(z)}" alt="">`:''}`};
 function parse(x){
  const out=[];let ns=0,nt=0,mus='';
  for(const raw of x.split('\n')){
@@ -2918,7 +2921,7 @@ function body(c){
  case 'video':return `<div class="lt glow"><span>Polygon</span><span>2026 Wrapped</span></div>${c.a?`<h1 style="font-size:clamp(24px,3.4vw,52px)">${words(c.a,.9)}</h1>`:''}`;
  case 'join':return `<div class="join"><div><h1 class="glow">${words(c.a,.2)}</h1>${c.b?`<p class="txt rise d2" style="margin-left:0">${esc(c.b)}</p>`:''}<p class="site rise d3">Spelcode</p><div class="pin glow rise d3 qcode">${esc(Q.code||'····')}</div><div class="lob rise d4"><p><b class="qnp">0</b> spelers binnen</p><div class="names"></div></div><p class="qmode"></p></div>${qrBox()}</div>`;
  case 'round':return `<p class="kick glow rise d1">${esc(c.k)}</p><h1>${words(c.a,.35)}</h1>${c.b?`<p class="txt rise d3">${esc(c.b)}</p>`:''}<div class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg>Pak je telefoon</div><div class="mini rise d4">${qrBox('sm')}<span>Nog niet binnen? Spelcode <b class="qcode">${esc(Q.code)}</b></span></div>`;
- case 'vraag':{const L='ABCD';return `<div class="qz"><div class="qhead rise d1"><span>Vraag ${qnr(c)} / ${qcards().length}</span><span class="qt"><b>${c.dur}</b></span><span><b class="qa">0</b> / <b class="qnp">0</b> antwoorden</span></div><h2 class="qq">${words(c.q,.15,.05)}</h2>${c.pics?`<div class="igrid${c.tall?' tall':c.sq?' sq':''}">${c.o.map((o,i)=>`<div class="opt iopt o${i}${i+1===c.ok?' ok':''} rise" style="animation-delay:${(.5+i*.15).toFixed(2)}s"><img src="${esc(o)}" alt=""><span class="L">${L[i]}</span><span class="cnt">0</span><span class="bar"><i></i></span></div>`).join('')}</div>`:`<div class="${c.img?'qside':''}">${c.img?`<div class="qimg rise d2"><img class="zq" src="${esc(c.img)}" alt="">${c.img2?`<img class="za" src="${esc(c.img2)}" alt="">`:''}</div>`:''}<div class="opts">${c.o.map((o,i)=>`<div class="opt o${i}${i+1===c.ok?' ok':''} rise" style="animation-delay:${(.6+i*.12).toFixed(2)}s"><span class="L">${L[i]}</span><span class="ot">${esc(o)}</span><span class="cnt">0</span><span class="bar"><i></i></span></div>`).join('')}</div></div>`}<div class="board"><p class="kick glow">Tussenstand na vraag ${qnr(c)}</p><ol></ol></div></div>`}
+ case 'vraag':{const L='ABCD';return `<div class="qz"><div class="qhead rise d1"><span>Vraag ${qnr(c)} / ${qcards().length}</span><span class="qt"><b>${c.dur}</b></span><span><b class="qa">0</b> / <b class="qnp">0</b> antwoorden</span></div><h2 class="qq">${words(c.q,.15,.05)}</h2>${c.pics?`<div class="igrid${c.tall?' tall':c.sq?' sq':''}">${c.o.map((o,i)=>`<div class="opt iopt o${i}${i+1===c.ok?' ok':''} rise" style="animation-delay:${(.5+i*.15).toFixed(2)}s">${picHTML(o)}<span class="L">${L[i]}</span><span class="cnt">0</span><span class="bar"><i></i></span></div>`).join('')}</div>`:`<div class="${c.img?'qside':''}">${c.img?`<div class="qimg rise d2"><img class="zq" src="${esc(c.img)}" alt="">${c.img2?`<img class="za" src="${esc(c.img2)}" alt="">`:''}</div>`:''}<div class="opts">${c.o.map((o,i)=>`<div class="opt o${i}${i+1===c.ok?' ok':''} rise" style="animation-delay:${(.6+i*.12).toFixed(2)}s"><span class="L">${L[i]}</span><span class="ot">${esc(o)}</span><span class="cnt">0</span><span class="bar"><i></i></span></div>`).join('')}</div></div>`}<div class="board"><p class="kick glow">Tussenstand na vraag ${qnr(c)}</p><ol></ol></div></div>`}
  case 'podium':return `${c.b?`<p class="kick rise d1">${esc(c.b)}</p>`:''}<h1 class="glow">${words(c.a,.3)}</h1><div class="pod"></div><ol class="rest"></ol>`;
  case 'vs':{const R=c.k?2.3:0;return `${ann(c.k)}${c.k?`<p class="kick rise" style="animation-delay:${R+.1}s">${esc(c.k)}</p>`:''}<div class="vs"><div><div class="num glow cu" data-delay="${R*1000}" style="animation-delay:${R}s,${R+2}s">${esc(c.n1)}</div><p class="lbl">${words(c.l1,R+.9)}</p></div><span class="x" style="animation-delay:${R+.8}s">vs</span><div class="side2"><div class="num glow cu" data-delay="${R*1000+500}" style="animation-delay:${R+.5}s,${R+2.6}s">${esc(c.n2)}</div><p class="lbl">${words(c.l2,R+1.3)}</p></div></div>${c.p?`<p class="txt rise" style="animation-delay:${R+1.8}s">${esc(c.p)}</p>`:''}`}
  case 'prompt':return `${flock()}<p class="kick rise d1">${esc(c.k)}</p>${proj(c.pj,.5)}<div class="pbar rise d2"><span class="pi">✦</span><span class="pt"><span class="ty tya" style="--n:${c.a.length}">${esc(c.a)}</span><span class="ty tyb" style="--n:${c.b.length}">${esc(c.b)}</span></span><span class="go">Genereer</span></div><p class="pres st1">${esc(c.r)}</p>`;
@@ -3096,7 +3099,7 @@ function music(c){
 /* ---------- automatisch afspelen ---------- */
 let auto=true,autoT=0;
 // seconds per slide (per step for PROMPT); null = wait for a click (Kahoot slides, video)
-function dwell(c,s){const d=dwell0(c,s);return d==null?null:c.t==='vraag'?d:d+(c.t==='prompt'?.5:1.5)}
+function dwell(c,s){const d0=dwell0(c,s),d=d0==null?null:d0+(idx>0&&idx<cards.findIndex(x=>x.t==='join')&&c.t!=='part'?1:0);return d==null?null:c.t==='vraag'?d:d+(c.t==='prompt'?.5:1.5)}
 function dwell0(c,s){
  const len=((c.a||'')+(c.b||'')+(c.p||'')).length;
  switch(c.t){
